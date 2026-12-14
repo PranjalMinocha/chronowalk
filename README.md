@@ -1,5 +1,7 @@
 # ChronoWalk Manhattan
 
+**Live demo: [chronowalk.vercel.app](https://chronowalk.vercel.app/)**
+
 ChronoWalk is a hackathon prototype for exploring evidence-backed versions of Manhattan across three eras: the 1940s, the mid-1980s, and today.
 
 The landing page combines historical NYC aerial imagery with selectable street-level portals. Each portal opens a real-time immersive reconstruction powered by Reactor's LingBot World 2 model. The reconstruction prompt is constrained by a documented reference image, tax-lot identity, era, and a six-metre exploration boundary.
