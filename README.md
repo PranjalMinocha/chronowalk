@@ -67,3 +67,15 @@ npm run build
 Next.js 15, React 19, TypeScript, Tailwind CSS, `@reactor-models/lingbot-world-2`, and `@reactor-team/js-sdk`.
 
 This is a hackathon prototype. Historical reconstructions include clearly labeled inference where the reference does not show a surface or detail.
+
+## Public demo deployment
+
+Deploy the repository root on Vercel using Next.js. `vercel.json` selects `npm ci` and `npm run build`; `package-lock.json` is the deployment lockfile. No custom domain is needed.
+
+Set **REACTOR_API_KEY** in Vercel's server-side environment variables, then deploy/redeploy. Never use a `NEXT_PUBLIC_` prefix for this key or commit it. The optional public API base URL defaults to https://api.reactor.inc.
+
+The website hosts the interface and reference assets; Reactor runs LingBot World 2 inference and consumes account credits. Browsing the map does not start inference. Entering a dated portal starts a live session. Reactor enforces a three-minute maximum per session, and scoped browser tokens allow three sessions each. These limits do not impose a total account spending cap: configure account billing controls separately as needed. GPU capacity may require waiting; connection attempts time out with retry/cancel controls.
+
+The aerial context is not an exact-year photograph: the 1940s layer uses the 1951 survey, the mid-1980s layer uses the 1996 survey, and the current layer uses the 2024 survey. Street-level references have their own documented provenance. Generated views are reconstructions rather than archival footage.
+
+Additional checks: `node --test tests/token.test.cjs`. These tests mock Reactor; live generation must also be verified after adding the deployment secret.

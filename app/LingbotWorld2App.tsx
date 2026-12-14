@@ -64,7 +64,7 @@ async function fetchToken(): Promise<string> {
   if (inflightToken) return inflightToken;
   inflightToken = (async () => {
     try {
-      const r = await fetch("/api/reactor/token", { cache: "no-store" });
+      const r = await fetch("/api/reactor/token", { cache: "no-store", signal: AbortSignal.timeout(20_000) });
       if (!r.ok) {
         const body = (await r.json().catch(() => ({}))) as { error?: string };
         throw new Error(body.error ?? `Token fetch failed: ${r.status}`);
@@ -186,6 +186,15 @@ function StatusBar() {
     }
   };
 
+  useEffect(() => {
+    if (status !== "connecting" && status !== "waiting") return;
+    const timer = window.setTimeout(() => {
+      setManualError("Connection timed out. Retry or return to the map.");
+      void disconnect();
+    }, 90_000);
+    return () => window.clearTimeout(timer);
+  }, [status, disconnect]);
+
   const dotColor =
     status === "ready"
       ? "#4ade80"
@@ -224,7 +233,7 @@ function StatusBar() {
                   : "none",
             }}
           />
-          <span className="font-mono text-[11px] text-white/55">{statusLabel}</span>
+          <span className="font-mono text-[11px] text-white/55">{statusLabel} · 3-minute demo sessions</span>
         </div>
         {status === "disconnected" && (manualError || lastError?.message) && (
           <span className="max-w-[55vw] truncate font-mono text-[10px] text-red-300/80">
