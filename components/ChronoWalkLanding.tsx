@@ -24,7 +24,7 @@ const ERA_LABELS: Record<ChronoWalkYear, string> = {
 
 type Survey = {
   year: ChronoWalkYear;
-  provider: "nyc-tiles" | "arcgis";
+  provider: "arcgis";
   service: string;
 };
 
@@ -32,8 +32,8 @@ type Survey = {
 // interface presents a coherent experience era and calls the imagery "context"
 // rather than falsely labeling an individual aerial capture.
 const SURVEYS: Survey[] = [
-  { year: 1940, provider: "nyc-tiles", service: "1951" },
-  { year: 1985, provider: "nyc-tiles", service: "1996" },
+  { year: 1940, provider: "arcgis", service: "NYC_Orthos_1951" },
+  { year: 1985, provider: "arcgis", service: "Ortho_1996_Mosaic" },
   { year: 2024, provider: "arcgis", service: "NYC_Orthos_2024" },
 ];
 
@@ -85,9 +85,6 @@ function buildTileGrid(center: MapCenter, zoom: number): Tile[] {
 }
 
 function getTileUrl(survey: Survey, tile: Tile, zoom: number) {
-  if (survey.provider === "nyc-tiles") {
-    return `https://maps.nyc.gov/xyz/1.0.0/photo/${survey.service}/${zoom}/${tile.x}/${tile.y}.png8`;
-  }
   return `https://tiles.arcgis.com/tiles/yG5s3afENB5iO9fj/arcgis/rest/services/${survey.service}/MapServer/tile/${zoom}/${tile.y}/${tile.x}`;
 }
 
@@ -100,18 +97,21 @@ function TileLayer({
   center: MapCenter;
   zoom: number;
 }) {
+  const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
   const tiles = useMemo(
     () => buildTileGrid(center, zoom),
     [center, zoom],
   );
 
   return (
-    <div aria-hidden="true" className="absolute inset-0">
+    <div className="absolute inset-0">
       {tiles.map((tile) => (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          key={`${survey.year}-${zoom}-${tile.x}-${tile.y}`}
+          key={`${survey.year}-${zoom}-${tile.x}-${tile.y}-${retry}`}
           src={getTileUrl(survey, tile, zoom)}
+          onError={() => setFailed(true)}
           alt=""
           draggable={false}
           className="absolute h-64 w-64 max-w-none select-none"
@@ -121,6 +121,12 @@ function TileLayer({
           }}
         />
       ))}
+      {failed && (
+        <div role="status" className="absolute left-4 right-4 top-24 z-30 rounded border border-white/20 bg-black/90 p-3 text-xs text-white">
+          Some aerial imagery is unavailable. Pins and historical references still work.
+          <button type="button" className="ml-3 underline" onPointerDown={event => event.stopPropagation()} onClick={() => { setFailed(false); setRetry(value => value + 1); }}>Retry map</button>
+        </div>
+      )}
     </div>
   );
 }
@@ -250,6 +256,9 @@ export function ChronoWalkLanding({ hasReactorKey }: { hasReactorKey: boolean })
             zoom={zoom}
           />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/70" />
+          <a href={`https://tiles.arcgis.com/tiles/yG5s3afENB5iO9fj/arcgis/rest/services/${selectedSurvey.service}/MapServer`} target="_blank" rel="noreferrer" onPointerDown={event => event.stopPropagation()} className="absolute bottom-2 right-3 z-30 rounded bg-black/80 px-2 py-1 text-[10px] text-white/70 underline">
+            NYC aerial imagery · {selectedSurvey.year === 1940 ? "1951" : selectedSurvey.year === 1985 ? "1996" : "2024"} survey
+          </a>
 
           <div className="absolute left-4 top-4 z-20 rounded-md border border-white/15 bg-black/75 px-3 py-2 backdrop-blur-md sm:left-6 sm:top-6">
             <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#e6c77f]">
@@ -345,7 +354,7 @@ export function ChronoWalkLanding({ hasReactorKey }: { hasReactorKey: boolean })
                   </p>
                 </div>
                 <p className="text-right text-xs leading-relaxed text-white/45">
-                  Historical aerial context · source-locked street portal
+                  Aerial context · source-locked street portal
                 </p>
               </div>
               <input

@@ -81,3 +81,7 @@ The website hosts the interface and reference assets; Reactor runs LingBot World
 The aerial context is not an exact-year photograph: the 1940s layer uses the 1951 survey, the mid-1980s layer uses the 1996 survey, and the current layer uses the 2024 survey. Street-level references have their own documented provenance. Generated views are reconstructions rather than archival footage.
 
 Additional checks: `node --test tests/token.test.cjs`. These tests mock Reactor; live generation must also be verified after adding the deployment secret.
+
+### Aerial map sources
+
+The map uses NYC's public ArcGIS tile services: `NYC_Orthos_1951`, `Ortho_1996_Mosaic`, and `NYC_Orthos_2024`, under https://tiles.arcgis.com/tiles/yG5s3afENB5iO9fj/arcgis/rest/services . The retired maps.nyc.gov XYZ endpoint returns a service-moved notice as an image and must not be used. Visible map attribution states actual survey dates. Tile load failures show a retry control while portal selection and source evidence remain available.
